@@ -4,7 +4,7 @@
     <img alt="[ RPBLC : DAM ]" src="assets/dam-wordmark-light.svg" width="320">
   </picture>
   <h3>Data Access Mediator</h3>
-  <p><strong>A local privacy firewall for everything your machine sends out.</strong></p>
+  <p><strong>A local privacy firewall for supported AI traffic.</strong></p>
 </div>
 
 <p align="center">
@@ -26,14 +26,9 @@
 
 ## What it is
 
-DAM runs on your machine, between what you send and where it goes. It detects sensitive
-values before they leave, applies your local policy and consent, replaces protected values
-with stable references, and keeps the originals in a local vault — so the other side only
-sees what you meant to share.
+DAM applies local policy to detected values on supported routes. It can replace values with references before forwarding a request. The example below illustrates tokenization; it is not a guarantee for every client or field.
 
-It works on outbound traffic in general. **V1 starts with AI agents, assistants, and
-harnesses**, because that is the most practical traffic to protect first — but the same
-mediation applies to any client routed through DAM.
+**Limits:** unknown hosts pass through. The [consumer routing default](docs/dam-net.md) allows unprotected traffic when the mediator is unavailable. Detection can miss values. A [matching grant](docs/dam-consent.md) can permit original values through, but cannot override a policy block. The [local SQLite vault](docs/parking-lot.md) stores plaintext values. [Activity](docs/dam-log.md) can retain values separately from Wallet entries.
 
 ```text
 You type:
@@ -49,7 +44,7 @@ The other side can reason over:
 
   "there is an email"     "there is a card"
 
-The other side never receives:
+Originals omitted from this example request:
 
   banana@banana.com       4111-1111-1111-1111
 ```
@@ -145,8 +140,8 @@ Full pipeline, resolve path, and control/diagnostics flows are in
 
 ## Highlights
 
-- **Local-first.** Everything — detection, vault, log, consent — runs and stays on your machine.
-- **Detect → redact → vault.** Sensitive values are swapped for stable references; originals never leave.
+- **Local processing.** Detection and local policy do not make the upstream model or its logs local.
+- **Policy-dependent replacement.** Tokenization is reversible, not anonymization.
 - **Consent.** Grant a specific value temporary passthrough with a TTL; revoke any time.
 - **Web UI.** A local control surface for connecting, the vault, allowed values, and logs.
 - **Tray app.** A native desktop shell hosting the Connect surface.
